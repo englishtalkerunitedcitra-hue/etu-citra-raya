@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://englishtalkerunitedcitra-hue.github.io/etu-citra-raya/sitemap.xml
+Sitemap: https://etucitraraya.com/sitemap.xml
