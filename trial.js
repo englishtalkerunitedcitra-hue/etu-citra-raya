@@ -12,8 +12,23 @@
   const field = id => form.elements.namedItem(id);
   const value = id => field(id).value.trim();
   const status = document.querySelector('#form-status');
+  const programHint = document.querySelector('#program-hint');
   const param = new URLSearchParams(location.search).get('program');
   if (Object.hasOwn(programs, param)) field('program').value = param;
+  let programChosen = Boolean(field('program').value);
+  const suggestProgram = () => {
+    const age = Number(value('age'));
+    const suggested = !Number.isInteger(age) || age < 4 || age > 100 ? '' :
+      age <= 6 ? 'small-talker' : age <= 12 ? 'kid-talker' :
+      age <= 15 ? 'junior-talker' : age <= 18 ? 'senior-talker' : 'adult-talker';
+    if (!programChosen) field('program').value = suggested;
+    programHint.textContent = suggested
+      ? `Saran untuk usia ${age} tahun: ${programs[suggested]}. Anda tetap dapat memilih program lain.`
+      : 'Isi usia siswa untuk melihat saran program.';
+  };
+  field('program').addEventListener('change', () => { programChosen = Boolean(value('program')); });
+  field('age').addEventListener('input', suggestProgram);
+  suggestProgram();
   form.querySelector('fieldset').disabled = false;
   form.noValidate = true;
   form.addEventListener('input', event => {

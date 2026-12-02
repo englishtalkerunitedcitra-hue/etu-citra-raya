@@ -72,7 +72,7 @@ test("Daily summary uses WIB trial dates, distinct registration date, and open-l
 });
 test("Master Prospek search includes parent, student, school and legacy ID", () => {
   const record = lead("one", {master_details: {parent_name: "Parent Dummy", student_name: "Student Dummy", school: "School Dummy", legacy_lead_id: "OLD-001"}});
-  for (const search of ["parent dummy", "student dummy", "school dummy", "old-001"])
+  for (const search of ["parent dummy", "student dummy", "school dummy", "old-001", "  student dummy  "])
     assert.equal(filterLeads([record], {search}).length, 1);
 });
 test("Placement test bookings are included in upcoming trial summary", () => {

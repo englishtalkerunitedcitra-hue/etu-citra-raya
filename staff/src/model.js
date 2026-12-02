@@ -93,7 +93,7 @@ export function filterLeads(leads, filters) {
       (!filters.search ||
         `${x.name} ${x.phone} ${x.id} ${x.lead_code || ""} ${Object.values(x.master_details || {}).join(" ")}`
           .toLowerCase()
-          .includes(filters.search.toLowerCase())),
+          .includes(filters.search.trim().toLowerCase())),
   );
 }
 export function top15(leads) {
