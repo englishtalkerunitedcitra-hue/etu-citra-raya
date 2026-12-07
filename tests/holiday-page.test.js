@@ -21,13 +21,18 @@ function pageAt(now) {
     addEventListener(type, handler) { this.handlers[type] = handler; },
     setAttribute(key, value) { this.attrs[key] = value; }
   }));
+  const times = ['13.30 WIB', '15.00 WIB', '16.30 WIB'].map(time => ({
+    dataset: { time }, handlers: {}, attrs: {},
+    addEventListener(type, handler) { this.handlers[type] = handler; },
+    setAttribute(key, value) { this.attrs[key] = value; }
+  }));
   const faqs = [{ open: false, handlers: {}, addEventListener(type, handler) { this.handlers[type] = handler; } }];
   const gallery = { addEventListener(type, handler) { this.handler = handler; } };
   const announcement = { textContent: '' };
   const announcementLink = { textContent: '' };
   const document = {
     getElementById: element,
-    querySelectorAll(selector) { return selector === '[data-program]' ? cards : faqs; },
+    querySelectorAll(selector) { return selector === '[data-program]' ? cards : selector === '[data-time]' ? times : faqs; },
     querySelector(selector) { return selector === '.gallery-image' ? gallery : selector === '.announcement span' ? announcement : announcementLink; }
   };
   class FakeDate extends Date { static now() { return now; } }
@@ -37,7 +42,7 @@ function pageAt(now) {
     matchMedia: () => ({ matches: true }), setInterval() {},
     window: { gtag(...args) { events.push(args); } }
   });
-  return { element, cards, faqs, gallery, announcement, events };
+  return { element, cards, times, faqs, gallery, announcement, events };
 }
 
 test('program choice prepares the official WhatsApp message and safe analytics', () => {
@@ -52,6 +57,10 @@ test('program choice prepares the official WhatsApp message and safe analytics',
   assert.match(message, /^HOLIDAY\n/);
   assert.match(message, /Program: Young Starters/);
   assert.match(message, /Batch: Mohon konfirmasi/);
+  page.times[2].handlers.click();
+  assert.equal(page.element('selected-time').textContent, '16.30 WIB · menunggu konfirmasi');
+  assert.match(new URL(page.element('reservation-link').href).searchParams.get('text'), /Jam: 16.30 WIB \(preferensi, mohon konfirmasi\)/);
+  assert.ok(page.events.some(([, name]) => name === 'holiday_time_select'));
   assert.doesNotMatch(JSON.stringify(page.events), /Nama ananda|Usia:/);
   page.element('reservation-link').handlers.click();
   assert.ok(page.events.some(([, name]) => name === 'holiday_reservation_click'));

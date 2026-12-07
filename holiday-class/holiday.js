@@ -7,6 +7,7 @@
   const finalBatchStart = Date.parse('2026-12-22T13:30:00+07:00');
   const $ = id => document.getElementById(id);
   const cardButtons = [...document.querySelectorAll('[data-program]')];
+  const timeButtons = [...document.querySelectorAll('[data-time]')];
   const faqItems = [...document.querySelectorAll('.faq-list details')];
   const params = new URLSearchParams(location.search);
   const campaign = {};
@@ -20,6 +21,7 @@
   track('holiday_landing_view');
 
   let selectedProgram = '';
+  let preferredTime = '';
   function message() {
     return [
       'HOLIDAY',
@@ -28,7 +30,7 @@
       '',
       `Program: ${selectedProgram || 'Mohon rekomendasi'}`,
       'Batch: Mohon konfirmasi pilihan yang tersedia',
-      'Jam: Mohon konfirmasi pilihan yang tersedia',
+      `Jam: ${preferredTime ? `${preferredTime} (preferensi, mohon konfirmasi)` : 'Mohon konfirmasi pilihan yang tersedia'}`,
       'Nama ananda:',
       'Usia:',
       '',
@@ -44,10 +46,18 @@
     selectedProgram = button.dataset.program;
     cardButtons.forEach(card => card.setAttribute('aria-pressed', String(card === button)));
     $('selected-program').textContent = selectedProgram;
+    $('time-preference').hidden = false;
     $('selection-help').textContent = 'Tim ETU akan mengonfirmasi batch dan jam yang tersedia sebelum reservasi.';
     updateLink();
     track('holiday_program_select', { program: selectedProgram === 'Young Starters' ? 'young_starters' : 'young_explorer' });
     $('reservation').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
+  }));
+  timeButtons.forEach(button => button.addEventListener('click', () => {
+    preferredTime = button.dataset.time;
+    timeButtons.forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
+    $('selected-time').textContent = `${preferredTime} · menunggu konfirmasi`;
+    updateLink();
+    track('holiday_time_select', { preferred_time: preferredTime });
   }));
   updateLink();
   $('reservation-link').addEventListener('click', () => {
