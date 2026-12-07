@@ -4,7 +4,7 @@
   const WA_NUMBER = '6282210884318';
   const PRICE = 149000;
   const firstBatchStart = Date.parse('2026-12-14T13:30:00+07:00');
-  const finalBatchStart = Date.parse('2026-12-22T13:30:00+07:00');
+  const finalBatchStart = Date.parse('2026-12-17T13:30:00+07:00');
   const $ = id => document.getElementById(id);
   const cardButtons = [...document.querySelectorAll('[data-program]')];
   const timeButtons = [...document.querySelectorAll('[data-time]')];
