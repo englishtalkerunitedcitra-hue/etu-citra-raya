@@ -74,7 +74,7 @@ test('countdown stops after Batch 1 starts without claiming Batch 2 availability
   const after = pageAt(Date.parse('2026-12-14T13:30:00+07:00'));
   assert.equal(after.element('countdown').hidden, true);
   assert.match(after.element('countdown-caption').textContent, /Tanyakan ketersediaan Batch 2/);
-  const expired = pageAt(Date.parse('2026-12-22T13:30:00+07:00'));
+  const expired = pageAt(Date.parse('2026-12-17T13:30:00+07:00'));
   assert.equal(expired.element('countdown').hidden, true);
   assert.match(expired.announcement.textContent, /TELAH DIMULAI/);
 });
