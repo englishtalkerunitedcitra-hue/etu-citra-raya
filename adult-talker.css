@@ -1,0 +1,40 @@
+.adult-hero { grid-template-columns: minmax(0, 1.3fr) minmax(0, .75fr); }
+.adult-hero-photo { width: min(100%, 320px); justify-self: center; }
+.adult-hero-photo figcaption { font-size: .875rem; }
+.adult-training p, .adult-method p, .adult-method dd { font-size: 1rem; }
+.adult-method { background: var(--pale); }
+.adult-method-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(24px, 5vw, 60px);
+}
+.adult-method-grid img { width: 100%; height: auto; border-radius: 18px; }
+.adult-method h2 { font-size: clamp(1.85rem, 4vw, 2.7rem); margin: 0 0 16px; }
+.adult-method dl { margin: 24px 0 0; }
+.adult-method dl div { border-top: 1px solid var(--line); padding: 12px 0; }
+.adult-method dt { font-weight: 700; color: var(--bd); }
+.adult-method dd { margin: 4px 0 0; color: var(--m); }
+.adult-curriculum figure { margin: 0 auto 24px; max-width: 976px; }
+.adult-curriculum figure img { width: 100%; height: auto; }
+.adult-levels, .adult-modules {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.adult-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.adult-levels li { padding: 12px; background: var(--pale); color: var(--bd); border-radius: 10px; font-weight: 600; }
+.adult-curriculum h3 { margin: 36px 0 16px; }
+.adult-modules { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.adult-modules img { width: 100%; height: auto; border-radius: 8px; }
+@media (max-width: 760px) {
+  .adult-method-grid { grid-template-columns: 1fr; }
+  .adult-modules { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  .adult-hero { grid-template-columns: 1fr; }
+  .adult-hero-photo { width: min(100%, 300px); }
+  .adult-levels, .adult-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
