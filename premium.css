@@ -307,3 +307,81 @@ body{margin:0;background:#fff}
 .etu-links{gap:16px}.etu-links a,.etu-learn-menu{font-size:12px}
 @media(max-width:800px){.etu-h1{font-size:42px;letter-spacing:-1.8px}}
 @media(max-width:650px){.etu-h1{font-size:clamp(36px,9.8vw,54px);letter-spacing:-1.8px}.etu-links a,.etu-learn-menu summary{font-size:14px}.etu-small-intro h1{font-size:clamp(32px,9.3vw,42px)}.etu-info-heading h1{font-size:clamp(32px,9.3vw,44px)}}
+
+/* Homepage adaptation of the ETU brand reference. */
+.etu-hero--brand {
+  background: linear-gradient(120deg, #f5faff 12%, #e4f0ff 100%);
+}
+.etu-hero--brand .etu-heroin {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  min-height: 460px;
+}
+.etu-hero--brand .etu-h1 {
+  font-size: clamp(2.6rem, 5.1vw, 4.5rem);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.etu-hero--brand .etu-tag {
+  font-size: .875rem;
+  letter-spacing: .08em;
+}
+.etu-hero--brand .etu-lead {
+  font-size: 1rem;
+}
+.etu-brand-hero-photo {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #c8daf0;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 22px 55px #14385d24;
+}
+.etu-brand-hero-photo .etu-heroimg {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.etu-brand-hero-photo figcaption {
+  padding: 20px clamp(16px, 3vw, 30px);
+  background: #123d73;
+  color: #fff;
+}
+.etu-brand-hero-photo figcaption strong { font-size: clamp(1.1rem, 2vw, 1.55rem); }
+@media (min-width: 801px) {
+  .etu-skills .etu-intro-grid {
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: clamp(28px, 5vw, 64px);
+  }
+}
+.etu-skills-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.etu-skills-list > div {
+  background: var(--pale);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(12px, 2vw, 20px);
+}
+.etu-skills-list dt { color: var(--bd); font-weight: 700; }
+.etu-skills-list dd { margin: 4px 0 0; color: var(--m); font-size: .875rem; }
+.etu-why--brand .etu-whygrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.etu-why--brand .etu-whyitem { text-align: left; }
+.etu-why--brand .etu-whyitem h3 { font-size: 1.125rem; margin: 0 0 10px; }
+.etu-why--brand .etu-whyitem p { font-size: 1rem; margin-bottom: 14px; }
+.etu-why--brand .etu-text-link { font-size: .875rem; }
+@media (max-width: 800px) {
+  .etu-hero--brand .etu-heroin { min-height: 0; }
+}
+@media (max-width: 650px) {
+  .etu-hero--brand .etu-heroin,
+  .etu-why--brand .etu-whygrid { grid-template-columns: 1fr; }
+  .etu-hero--brand .etu-h1 { font-size: clamp(2.35rem, 9vw, 3.65rem); }
+  .etu-brand-hero-photo { width: min(100%, 34rem); }
+}
+
+@media (max-width: 520px) {
+  .etu-skills-list { grid-template-columns: 1fr; }
+}
