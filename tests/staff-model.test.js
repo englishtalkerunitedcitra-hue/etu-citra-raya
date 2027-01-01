@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { jakartaDay, summary, filterLeads, top15 } from "../staff/src/model.js";
+import { jakartaDay, enteredOn, inPeriod, intakeSummary, summary, filterLeads, top15 } from "../staff/src/model.js";
 const lead = (id, overrides = {}) => ({
   id,
   name: `Lead ${id}`,
@@ -94,4 +94,39 @@ test("branch filter keeps each branch's customer records separate", () => {
     ["taman", "citra", "palem"]);
   assert.deepEqual(filterLeads(records, { branch: "palem_semi" }).map((x) => x.id),
     ["palem"]);
+});
+test("Master Prospek 2027 starts on January 1 WIB and preserves older leads in the archive", () => {
+  const records = [
+    lead("old", { created_at: "2026-12-31T16:59:59Z" }),
+    lead("new", { created_at: "2026-12-31T17:00:00Z" }),
+    lead("entered", {
+      created_at: "2026-12-30T00:00:00Z",
+      master_details: { entered_on: "2027-01-01" },
+    }),
+    lead("backdated", {
+      created_at: "2027-01-01T00:00:00Z",
+      master_details: { entered_on: "2026-12-30" },
+    }),
+  ];
+  assert.equal(enteredOn(records[1]), "2027-01-01");
+  assert.deepEqual(filterLeads(records, { period: "2027" }).map((x) => x.id),
+    ["new", "entered"]);
+  assert.deepEqual(filterLeads(records, { period: "archive" }).map((x) => x.id),
+    ["old", "backdated"]);
+  assert(inPeriod(records[0], "archive"));
+});
+test("2027 intake counts use entry date, including current month and registered leads", () => {
+  const records = [
+    lead("today", { created_at: "2026-12-31T17:00:00Z" }),
+    lead("jan", { master_details: { entered_on: "2027-01-02" } }),
+    lead("registered", {
+      master_details: { entered_on: "2027-01-01" },
+      sales_stage: "registered",
+    }),
+  ];
+  assert.deepEqual(intakeSummary(records, "2027-01-01"), {
+    today: 2,
+    month: 3,
+    registered: 1,
+  });
 });

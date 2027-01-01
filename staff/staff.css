@@ -295,6 +295,40 @@ h3 {
   border-left: 1px solid #d0dbe7;
   padding-left: 16px;
 }
+.period-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 23px 28px;
+  margin-bottom: 20px;
+  border-radius: 16px;
+  background: linear-gradient(115deg, #082c61, #075bb9);
+  color: #fff;
+}
+.period-panel h2 {
+  margin-bottom: 5px;
+}
+.period-panel .eyebrow,
+.period-panel .fine {
+  color: #d9eafd;
+}
+.period-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.period-tabs button {
+  border-color: #a8c6e9;
+  background: transparent;
+  color: #fff;
+}
+.period-tabs button.selected {
+  border-color: #fff;
+  background: #fff;
+  color: #082c61;
+}
 .branch-tabs {
   display: flex;
   gap: 9px;
@@ -651,6 +685,15 @@ footer {
   }
 }
 @media (max-width: 650px) {
+  .period-panel {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 15px;
+    padding: 20px;
+  }
+  .period-tabs button {
+    flex: 1 1 auto;
+  }
   .masthead {
     padding: 12px 18px;
     gap: 16px;

@@ -7,6 +7,9 @@ import {
   RESPONSES,
   PRIORITIES,
   jakartaDay,
+  enteredOn,
+  inPeriod,
+  intakeSummary,
   summary,
   filterLeads,
   top15,
@@ -52,6 +55,7 @@ let client,
   directory = [],
   picks = [],
   mode = "priority",
+  selectedPeriod = "2027",
   selectedBranch = "all",
   loading = false,
   editing = null,
@@ -90,12 +94,28 @@ function renderBranchTabs() {
     }),
   );
 }
+function renderPeriodTabs() {
+  const choices = { "2027": "Master Prospek 2027", archive: "Arsip sebelum 2027" };
+  $("#period-tabs").replaceChildren(
+    ...Object.entries(choices).map(([period, label]) => {
+      const tab = button(label, () => {
+        selectedPeriod = period;
+        renderPeriodTabs();
+        render();
+      });
+      tab.classList.toggle("selected", period === selectedPeriod);
+      tab.setAttribute("aria-pressed", String(period === selectedPeriod));
+      return tab;
+    }),
+  );
+}
 fill(filtersForm.elements.stage, STAGES, "Semua tahap");
 fill(filtersForm.elements.response, RESPONSES, "Semua respons");
 fill(filtersForm.elements.priority, PRIORITIES, "Semua prioritas");
 function clearPrivate() {
   authEpoch++;
   profile = null;
+  selectedPeriod = "2027";
   selectedBranch = "all";
   leads = [];
   directory = [];
@@ -193,6 +213,7 @@ async function load() {
     $("#login-panel").hidden = true;
     $("#password-panel").hidden = true;
     $("#dashboard").hidden = false;
+    renderPeriodTabs();
     renderBranchTabs();
     $("#sync-status").textContent =
       `Database bersama · diperbarui ${dateTime(new Date().toISOString())}`;
@@ -226,29 +247,47 @@ async function load() {
 }
 function currentFilters() {
   const values = Object.fromEntries(new FormData(filtersForm));
+  values.period = selectedPeriod;
   values.branch = selectedBranch;
   values.dormant = filtersForm.elements.dormant.checked;
   return values;
 }
 function render() {
+  const periodLeads = leads.filter((lead) => inPeriod(lead, selectedPeriod));
   const filtered = filterLeads(leads, currentFilters());
-  const counts = summary(filtered, jakartaDay());
-  const labels = {
-    total: "Total lead",
-    overdue: "Follow-up overdue",
-    noAction: "Tanpa next action",
-    trials: "Trial terjadwal",
-    registered: "Registrasi hari ini",
-  };
+  const day = jakartaDay();
+  const counts = summary(filtered, day);
+  const intake = intakeSummary(filtered, day);
+  const isCurrent = selectedPeriod === "2027";
+  $("#period-title").textContent = isCurrent ? "Master Prospek 2027" : "Arsip prospek sebelum 2027";
+  $("#leads-title").textContent = isCurrent ? "Prospek masuk 2027" : "Riwayat prospek sebelum 2027";
+  $("#period-note").textContent = isCurrent
+    ? "Menghitung prospek dengan tanggal masuk 1 Januari–31 Desember 2027. Jika tanggal masuk kosong, tanggal pembuatan dalam WIB digunakan. Angka mengikuti cabang dan filter."
+    : "Riwayat sebelum 1 Januari 2027 tetap tersedia. Angka mengikuti cabang dan filter; data tidak dihapus.";
+  const labels = isCurrent
+    ? [
+        ["total", "Total prospek 2027", counts.total],
+        ["today", "Masuk hari ini", intake.today],
+        ["month", "Masuk bulan ini", intake.month],
+        ["registered", "Sudah registrasi", intake.registered],
+        ["overdue", "Follow-up overdue", counts.overdue],
+      ]
+    : [
+        ["total", "Total arsip", counts.total],
+        ["overdue", "Follow-up overdue", counts.overdue],
+        ["noAction", "Tanpa next action", counts.noAction],
+        ["trials", "Trial terjadwal", counts.trials],
+        ["registered", "Registrasi hari ini", counts.registered],
+      ];
   $("#metrics").replaceChildren(
-    ...Object.entries(labels).map(([key, label]) => {
+    ...labels.map(([key, label, value]) => {
       const n = el("div", "", "metric" + (key === "overdue" ? " alert" : ""));
-      n.append(el("span", label), el("strong", String(counts[key])));
+      n.append(el("span", label), el("strong", String(value)));
       return n;
     }),
   );
   const selected = picks
-    .map((id) => leads.find((x) => x.id === id))
+    .map((id) => periodLeads.find((x) => x.id === id))
     .filter(Boolean);
   $("#top3").replaceChildren(
     ...[0, 1, 2].map((index) => {
@@ -290,6 +329,7 @@ function render() {
       info.append(
         el("div", lead.name, "lead-name"),
         el("span", "ID " + (lead.lead_code || lead.id), "lead-id"),
+        el("span", "Masuk " + enteredOn(lead), "lead-id"),
         el("span", BRANCHES[lead.branch_code] || "Cabang belum ditentukan", "lead-id"),
         el("p", PROGRAMS[lead.program] + " · " + nameOf(lead.pic_id)),
       );
@@ -337,17 +377,22 @@ function render() {
     $("#lead-list").append(
       el(
         "p",
-        leads.length
+        periodLeads.length
           ? "Tidak ada lead pada filter ini. Coba reset filter atau pilih Semua lead."
-          : "Belum ada lead. Mulai dengan menambahkan lead pertama.",
+          : isCurrent
+            ? "Belum ada prospek masuk pada 2027. Mulai dengan menambahkan prospek pertama."
+            : "Arsip sebelum 2027 belum berisi prospek.",
         "empty-state",
       ),
     );
 }
 async function pin(id) {
-  const ids = picks.includes(id)
-    ? picks.filter((x) => x !== id)
-    : [...picks, id];
+  const periodPicks = picks.filter((picked) =>
+    leads.some((lead) => lead.id === picked && inPeriod(lead, selectedPeriod)),
+  );
+  const ids = periodPicks.includes(id)
+    ? periodPicks.filter((picked) => picked !== id)
+    : [...periodPicks, id];
   if (ids.length > 3) {
     notify("Top 3 sudah penuh. Lepas satu pilihan terlebih dahulu.");
     return;
@@ -403,11 +448,16 @@ async function openEditor(id = null) {
   for (const field of leadForm.querySelectorAll('[name^="master_"]')) {
     field.value = editing?.master_details?.[field.name.slice(7)] ?? "";
   }
+  const enteredField = formField("master_entered_on");
+  enteredField.required = !editing;
+  enteredField.min = editing ? "" : "2027-01-01";
+  enteredField.max = editing ? "" : "2027-12-31";
+  if (!editing) enteredField.value = jakartaDay().startsWith("2027") ? jakartaDay() : "";
   syncPicOptions(editing?.pic_id || profile.id);
   $("#editor-title").textContent = editing ? "Update & follow-up" : "Lead baru";
   $("#lead-id").textContent = editing
     ? `Lead ID ${editing.lead_code || editing.id} · Versi ${editing.version} · Diperbarui ${dateTime(editing.updated_at)} oleh ${nameOf(editing.updated_by)}`
-    : "Lead ID seperti Nov26-001 dibuat otomatis saat penyimpanan pertama (bulan WIB).";
+    : "Prospek baru dicatat untuk 2027. Lead ID seperti Jan27-001 dibuat otomatis saat penyimpanan pertama (bulan WIB).";
   $("#history-section").hidden = !editing;
   $("#reload-lead").hidden = true;
   $("#history").replaceChildren();
@@ -478,6 +528,7 @@ leadForm.addEventListener("submit", async (event) => {
     p_expected_version: editing?.version || null,
     p_activity: formField("activity").value.trim(),
   };
+  const wasNew = !editing;
   const fingerprint = JSON.stringify(payload);
   if (!pending || pending.fingerprint !== fingerprint)
     pending = { id: crypto.randomUUID(), fingerprint };
@@ -493,6 +544,7 @@ leadForm.addEventListener("submit", async (event) => {
     if (error) throw error;
     $("#lead-dialog").close();
     pending = null;
+    if (wasNew) selectedPeriod = "2027";
     notify(
       `Tersimpan di database bersama. Lead ID: ${saved.lead_code || saved.id}. Salinan Google Sheet masuk antrean; menunggu konfirmasi Google.`,
     );
