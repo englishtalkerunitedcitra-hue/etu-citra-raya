@@ -55,6 +55,22 @@ export function jakartaDay(now = new Date()) {
   );
   return `${p.year}-${p.month}-${p.day}`;
 }
+export function enteredOn(lead) {
+  return lead.master_details?.entered_on || jakartaDay(new Date(lead.created_at));
+}
+export function inPeriod(lead, period) {
+  const date = enteredOn(lead);
+  if (period === "2027") return date >= "2027-01-01" && date < "2028-01-01";
+  if (period === "archive") return date < "2027-01-01";
+  return true;
+}
+export function intakeSummary(leads, day) {
+  return {
+    today: leads.filter((lead) => enteredOn(lead) === day).length,
+    month: leads.filter((lead) => enteredOn(lead).slice(0, 7) === day.slice(0, 7)).length,
+    registered: leads.filter((lead) => lead.sales_stage === "registered").length,
+  };
+}
 export function summary(leads, day) {
   return {
     total: leads.length,
@@ -83,6 +99,7 @@ export function summary(leads, day) {
 export function filterLeads(leads, filters) {
   return leads.filter(
     (x) =>
+      (!filters.period || inPeriod(x, filters.period)) &&
       (!filters.branch || filters.branch === "all" || x.branch_code === filters.branch) &&
       (!filters.pic || x.pic_id === filters.pic) &&
       (!filters.stage || x.sales_stage === filters.stage) &&

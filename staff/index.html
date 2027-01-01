@@ -8,10 +8,10 @@
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co http://127.0.0.1:54321; base-uri 'none'; object-src 'none'; form-action 'self'">
-    <title>Ruang Tim · ETU Citra Raya</title>
-    <link rel="stylesheet" href="staff.css">
+    <title>Master Prospek 2027 · Ruang Tim ETU</title>
+    <link rel="stylesheet" href="staff.css?v=2027.1">
     <script src="config.js" defer></script>
-    <script type="module" src="app.bundle.js"></script>
+    <script type="module" src="app.bundle.js?v=2027.1"></script>
   </head>
   <body>
     <header class="masthead">
@@ -22,7 +22,7 @@
           width="142"
           height="60"></a>
       <div class="space-name">
-        RUANG TIM <span>CS &amp; Sales · Citra Raya</span>
+        RUANG TIM <span>CS &amp; Sales · Master Prospek 2027</span>
       </div>
       <a class="public-link" href="../index.html">Website publik ↗</a>
     </header>
@@ -129,6 +129,14 @@
           ><span id="sync-status">Memuat data bersama…</span
           ><span id="sheet-status" class="sheet-state" role="status">Google Sheet: menunggu konfirmasi</span>
         </div>
+        <section class="period-panel" aria-labelledby="period-title">
+          <div>
+            <span class="eyebrow">RUANG TIM CS &amp; SALES 2027</span>
+            <h2 id="period-title">Master Prospek 2027</h2>
+            <p id="period-note" class="fine">Prospek dengan tanggal masuk sejak 1 Januari 2027. Jika tanggal masuk kosong, sistem memakai tanggal pembuatan dalam WIB.</p>
+          </div>
+          <nav id="period-tabs" class="period-tabs" aria-label="Pilih periode Master Prospek"></nav>
+        </section>
         <nav id="branch-tabs" class="branch-tabs" aria-label="Pilih cabang"></nav>
         <div class="metrics" id="metrics"></div>
         <section class="focus-section" aria-labelledby="focus-title">
@@ -147,7 +155,7 @@
           <div class="section-heading">
             <div>
               <span class="eyebrow">MASTER PROSPEK</span>
-              <h2 id="leads-title">Percakapan yang perlu dilanjutkan</h2>
+              <h2 id="leads-title">Prospek masuk 2027</h2>
             </div>
             <span id="lead-count" class="pill"></span>
           </div>
